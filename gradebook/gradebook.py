@@ -45,11 +45,11 @@ def access_students(filename):
             for row in reader:
                 try:
                     score =float(row["score"])
-                
+                    score = int(score) if score.is_integer() else score
 
 
-                except (ValueError, KeyError):
-                    print(f"Skipping {row['name']}: score '{row['score']}' is not a number")
+                except (ValueError, KeyError, TypeError):
+                    print(f"Skipping {row.get('name')}: score \"{row.get('score')}\" is not a number")
                     continue
                 row["score"] = score
                 row["grade"] = letter(score)
@@ -67,18 +67,18 @@ def print_summary(students):
     highest = max(students,key=lambda s: s["score"])
     lowest = min(students,key=lambda s: s["score"])
 
+    print(f"Students: {len(students)}")
     print(f"Mean: {mean}")
     print(f"Median: {median}")
-    print(f"Highest: {highest["name"]} : {highest["score"]}")
-    print(f"Lowest: {lowest["name"]} : {lowest["score"]}")
+    print(f"Highest: {highest['name']} : ({highest['score']})")
+    print(f"Lowest: {lowest['name']} : ({lowest['score']})")
 
 def write_report(students, filename = "report.txt"):
     sorted_students = sorted(students, key=lambda s: s["score"], reverse=True)
     with open(filename, "w") as file:
-        file.write("name,score,grade\n")
         for student in sorted_students:
-            file.write(f"{student["name"]},{student["score"]},{student["grade"]}\n")
-    print(f"Report written to {filename}")        
+            file.write(f"{student['name']},{student['course']},{student['score']},{student['grade']}\n")
+    print(f"Report saved to {filename}")        
 
 
 
